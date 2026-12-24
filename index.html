@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Study Helper</title>
+<meta name="claude:search" content="An AI study chat. Ask questions, study a topic or paste code to get unit tests. Past chats stay in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#fbfaff;--side:#24184a;--card:#fff;--ink:#21193a;--soft:#6b6385;--line:#ddd7ee;--accent:#6b3fe0;--on:#fff;--tint:#efe9ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15111f;--side:#0e0a18;--card:#201a30;--ink:#eeeaf8;--soft:#aaa2c2;--line:#383050;--accent:#a88bff;--on:#18102e;--tint:#2d2447;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15111f;--side:#0e0a18;--card:#201a30;--ink:#eeeaf8;--soft:#aaa2c2;--line:#383050;--accent:#a88bff;--on:#18102e;--tint:#2d2447;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{display:flex;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:600}
+.go{background:var(--accent);color:var(--on);border-color:var(--accent)}
+aside{width:200px;flex:none;background:var(--side);color:#fff;padding:14px 10px;overflow-y:auto}
+aside b{display:block;font-size:20px;font-weight:800;padding:0 10px 14px}
+aside button{display:block;width:100%;text-align:left;background:transparent;border:0;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside button[aria-current="true"]{background:#ffffff26}
+#chats{margin-top:14px;border-top:1px solid #ffffff30;padding-top:10px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:24px max(16px,calc(50% - 350px))}
+h1{font-size:28px;line-height:1.2;margin:0 0 16px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 16px}
+.me{background:var(--tint);border:0;border-radius:18px 4px 18px 18px;width:fit-content;max-width:85%;margin-left:auto}
+.small{font-size:13px;padding:3px 10px;margin-bottom:16px;color:var(--soft)}
+.box{margin:0 max(12px,calc(50% - 350px)) 12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px}
+textarea{width:100%;background:transparent;border:0;resize:vertical;padding:6px}
+.tool textarea{border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}
+.right{background:#2e8b57;color:#fff}.wrong{background:#b83b4b;color:#fff}
+.flash{width:100%;min-height:200px;margin-top:14px;font-size:22px;white-space:pre-wrap}
+#clock{font-size:clamp(56px,14vw,96px);font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+.mid{justify-content:center}
+#note{color:var(--soft);text-align:center;font-size:14px;padding:0 12px 4px}
+@media(max-width:640px){body{flex-direction:column}aside{width:100%;display:flex;gap:4px;overflow-x:auto;padding:8px}aside b{display:none}aside button{width:auto;flex:none;max-width:160px}#chats{display:flex;margin:0;border:0;padding:0}main{min-height:0}}
+@import url(https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap);
+</style><style>
+@import url(https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap);
+body{background:radial-gradient(circle at 85% 0,#8b5cf633,transparent 45%),radial-gradient(circle at 30% 100%,#e0a93a2e,transparent 45%),var(--bg)}
+aside{width:230px;background:linear-gradient(170deg,#2b1a5e,#140d2e 70%,#3a1d4f);border-right:2px solid #e8c26a}
+aside b,h1{font-family:'Playfair Display',Georgia,serif}
+aside b{color:#f4d68c;font-size:23px}
+aside small{display:block;padding:4px 10px;color:#c9bfe8;font-weight:800}
+aside button{padding:10px 12px;color:#fff}
+aside button:hover{background:#ffffff17}
+aside button[aria-current="true"]{background:linear-gradient(90deg,#e8c26a55,#ffffff14);box-shadow:inset 3px 0 #f4d68c}
+#new{border:1px solid #e8c26a;margin-bottom:8px;text-align:center}
+#find{width:100%;font:inherit;color:#fff;background:#ffffff14;border:1px solid #ffffff30;border-radius:12px;padding:7px 12px;margin-bottom:10px}
+#find::placeholder{color:#c9bfe8}
+h1{font-size:34px;text-align:center;margin:6vh 0 22px}
+.go{background:linear-gradient(120deg,#6d38d9,#a23fb5);color:#fff;border:0;box-shadow:0 6px 18px #7c3aed55}
+.msg,.card,.box{box-shadow:0 8px 28px #3b20700f}
+.box{border-color:#c9a45c;border-radius:24px}
+.flash{border:2px solid #c9a45c;font-family:'Playfair Display',Georgia,serif}
+@media(max-width:640px){aside{width:100%;border:0;border-bottom:2px solid #e8c26a}#new{margin:0}#find{width:130px;flex:none;margin:0}aside small{display:none}}
+aside{display:flex;flex-direction:column}
+#account{margin-top:auto;border-top:1px solid #ffffff30;padding-top:8px}
+dialog{background:var(--card);color:var(--ink);border:2px solid #c9a45c;border-radius:20px;padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 12px}
+dialog label{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+@media(max-width:640px){aside{flex-direction:row}#account{display:flex;margin:0;border:0;padding:0}}
+body{flex-direction:row}
+aside{display:flex;flex-direction:column;width:min(240px,45vw);height:100%;padding:10px 8px;background:var(--card);color:var(--ink);border:0;border-right:1px solid var(--line)}
+aside b{display:block;color:var(--ink);font:800 17px Nunito,system-ui,sans-serif;padding:4px 10px 10px}
+aside small{display:block;color:var(--soft);margin-top:6px}
+aside button{width:100%;max-width:none;flex:none;margin:0 0 2px;color:var(--ink);font-weight:400;text-align:left;border:0;box-shadow:none}
+aside button:hover,aside button[aria-current="true"]{background:var(--tint);box-shadow:none}
+#new{border:0;margin:0 0 2px;text-align:left}
+#find,#find::placeholder{color:var(--ink)}
+#find{width:100%;flex:none;background:transparent;border:0;margin:0;padding:10px 12px}
+#chats{display:block;margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+#account{display:block;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+main{min-height:0}
+#fold{width:auto;align-self:flex-start;font-size:18px}
+body.folded aside{width:56px}
+body.folded aside>:not(#fold){display:none}
+</style></head><body>
+<aside><button id="fold" aria-label="Show or hide menu">☰</button><b>Study Helper</b><button id="new">＋ New</button><input id="find" type="search" placeholder="🔍 Search" aria-label="Search chats"><div id="chats"></div><div id="account"><button id="setb">⚙️ Settings</button><button id="subb">🟣 You · Free</button></div></aside>
+<main>
+<div id="log" class="scroll" aria-live="polite"></div>
+<div id="note" role="status"></div>
+<div id="composer" class="box">
+<textarea id="in" rows="2" aria-label="Message" placeholder="Ask anything, or paste code"></textarea>
+<div class="row"><span></span><button id="go" class="go">Send</button></div>
+</div>
+</main>
+<dialog id="set"><h2>Settings</h2><label>API key<input id="key" type="password" autocomplete="off" placeholder="Paste your own key"></label><label>Theme<select id="theme"><option value="">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Text size<select id="size"><option value="16px">Normal</option><option value="19px">Large</option></select></label><form method="dialog" class="row"><button type="button" id="wipe">Delete all chats</button><button class="go">Done</button></form></dialog>
+<dialog id="sub"><h2>Subscription</h2><div class="card"><strong>Free (your plan)</strong><br>Chat with Study Helper.</div><div class="card"><strong>Pro (example only)</strong><br>A preview of a paid plan. It can’t be bought and no payment is taken.</div><form method="dialog" class="row"><button class="go">Close</button></form></dialog>
+<script>
+const sys={ask:"Be a warm, honest and capable assistant. Answer directly, explain clearly, say when you are unsure, and help with study, writing and code. Do not end every reply with a question.",study:"Be a patient tutor. Explain simply with an example, ask one practice question, and give feedback.",test:"Write unit tests for pasted code with the language's common framework unless told otherwise. Cover normal, boundary, empty, invalid and error cases. List assumptions. Never claim the tests were run."};
+const $=id=>document.getElementById(id);
+let chats=[],cur=null,sample=null,ctl=null;
+try{const s=JSON.parse(localStorage.getItem("chats"));if(Array.isArray(s))chats=s}catch(e){}
+const save=()=>{try{localStorage.setItem("chats",JSON.stringify(chats.slice(0,20)))}catch(e){}};
+function el(tag,cls,text,parent){const d=document.createElement(tag);d.className=cls;d.textContent=text;parent.append(d);return d}
+const note=t=>$("note").textContent=t;
+const fail=e=>note(e.code==="no_key"?"Add your API key in Settings first.":e.code==="bad_key"?"That API key didn’t work. Check it in Settings.":e.code==="rate_limited"?"Too many requests. Wait a minute, then try again.":"Couldn’t get an answer. Please try again.");
+const ready=()=>sample||(note("AI isn’t available in this view. Open it while signed in to Claude."),false);
+function copyBtn(t){const b=el("button","small","Copy",$("log"));b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Select the text to copy"}}}
+function side(){
+$("chats").textContent="";
+el("small","","Chats",$("chats"));
+chats.filter(c=>c.title.toLowerCase().includes($("find").value.toLowerCase())).forEach(c=>{const b=el("button","",c.title,$("chats"));b.setAttribute("aria-current",c===cur);b.onclick=()=>openChat(c)})}
+function openChat(c){if(ctl){note("Stop the current answer first.");return}cur=c;$("log").textContent="";
+if(!c)el("h1","","What are we studying today?",$("log"));
+else c.msgs.forEach(m=>{el("div","msg"+(m.role==="user"?" me":""),m.content,$("log"));if(m.role==="assistant")copyBtn(m.content)});
+show();$("log").scrollTop=$("log").scrollHeight}
+function show(){note("");side()}
+async function run(){
+if(ctl){ctl.abort();return}
+const text=$("in").value.trim();if(!text||!ready())return;
+const chat=cur||{title:text.slice(0,40),msgs:[]};
+if(!cur){$("log").textContent="";cur=chat;chats.unshift(chat);side()}
+ctl=new AbortController();$("go").textContent="Stop";note("");
+const mine=el("div","msg me",text,$("log")),out=el("div","msg","Thinking…",$("log"));
+$("in").value="";$("log").scrollTop=$("log").scrollHeight;
+const msgs=[...chat.msgs.slice(-10),{role:"user",content:text}].map(m=>({...m}));
+msgs[0].content="Instructions: "+sys.ask+" Use plain text without Markdown headings or bold.\n\n"+msgs[0].content;
+try{const r=await sample(msgs,{signal:ctl.signal,cache:false,onText:({text})=>{out.textContent=text}});
+out.textContent=r.text;chat.msgs.push({role:"user",content:text},{role:"assistant",content:r.text});copyBtn(r.text);save()}
+catch(e){if(ctl.signal.aborted)note("Stopped.");else fail(e);out.remove();mine.remove();$("in").value=text;
+if(!chat.msgs.length){chats=chats.filter(c=>c!==chat);cur=null;el("h1","","What are we studying today?",$("log"));side()}}
+ctl=null;$("go").textContent="Send"}
+$("go").onclick=run;
+const prefs=()=>{const t=$("theme").value;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.body.style.fontSize=$("size").value;try{localStorage.setItem("prefs",JSON.stringify([t,$("size").value]))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem("prefs"));if(p){$("theme").value=p[0];$("size").value=p[1];prefs()}}catch(e){}
+$("theme").onchange=$("size").onchange=prefs;
+$("setb").onclick=()=>{$("wipe").textContent="Delete all chats";$("set").showModal()};
+$("subb").onclick=()=>$("sub").showModal();
+$("wipe").onclick=()=>{if(ctl)return;const b=$("wipe");if(b.textContent!=="Tap again to delete"){b.textContent="Tap again to delete";return}chats=[];save();openChat(null);$("set").close()};
+$("fold").onclick=()=>document.body.classList.toggle("folded");
+$("new").onclick=()=>openChat(null);$("find").oninput=side;
+$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!ctl)run()}};
+openChat(null);
+let apiKey="";try{apiKey=localStorage.getItem("apikey")||""}catch(e){}
+$("key").value=apiKey;
+$("key").onchange=()=>{apiKey=$("key").value.trim();try{localStorage.setItem("apikey",apiKey)}catch(e){}};
+sample=async(messages,{signal,onText})=>{
+if(!apiKey)throw{code:"no_key"};
+const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"content-type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:2000,messages})});
+if(!res.ok)throw{code:res.status===401?"bad_key":res.status===429?"rate_limited":"failed"};
+const data=await res.json();
+const text=data.content.filter(b=>b.type==="text").map(b=>b.text).join("");
+onText({text});return{text}};
+</script>
+</body></html>
